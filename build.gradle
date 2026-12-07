@@ -1,0 +1,142 @@
+plugins {
+    id 'application'
+}
+
+group = 'ru.spbgut'
+version = '2.0.0'
+
+repositories {
+    mavenCentral()
+}
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(17)
+    }
+}
+
+application {
+    mainClass = 'ru.spbgut.filerecovery.Main'
+}
+
+def fxVersion = '17.0.21'
+def logVersion = '2.25.6'
+def os = System.getProperty('os.name').toLowerCase(Locale.ROOT)
+def arch = System.getProperty('os.arch').toLowerCase(Locale.ROOT)
+def arm = arch in ['aarch64', 'arm64']
+def hostFx = os.contains('win') ? 'win' : os.contains('mac')
+        ? (arm ? 'mac-aarch64' : 'mac') : (arm ? 'linux-aarch64' : 'linux')
+def fxModules = ['base', 'graphics', 'controls']
+def evidenceDemo = layout.projectDirectory.dir('demo/files')
+def evidenceOutput = layout.buildDirectory.dir('evidence')
+def guiLog = layout.buildDirectory.dir('gui-logs')
+
+configurations {
+    cliLibraries
+    javafxHost
+    javafxWindows
+    javafxLinux
+    headlessFx
+    implementation.extendsFrom(cliLibraries)
+    compileOnly.extendsFrom(javafxHost)
+    testImplementation.extendsFrom(javafxHost)
+}
+
+dependencies {
+    cliLibraries "org.apache.logging.log4j:log4j-api:${logVersion}"
+    cliLibraries "org.apache.logging.log4j:log4j-core:${logVersion}"
+    cliLibraries 'com.google.code.gson:gson:2.13.2'
+    testImplementation platform('org.junit:junit-bom:5.13.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+    headlessFx 'org.testfx:openjfx-monocle:17.0.10'
+    fxModules.each { module ->
+        javafxHost("org.openjfx:javafx-${module}:${fxVersion}:${hostFx}") { transitive = false }
+        javafxWindows("org.openjfx:javafx-${module}:${fxVersion}:win") { transitive = false }
+        javafxLinux("org.openjfx:javafx-${module}:${fxVersion}:linux") { transitive = false }
+    }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 17
+}
+
+tasks.withType(Test).configureEach {
+    useJUnitPlatform()
+    systemProperty 'recovery.logDir', layout.buildDirectory.dir('test-logs').get().asFile.absolutePath
+    testLogging { events 'passed', 'skipped', 'failed' }
+}
+
+tasks.withType(Javadoc).configureEach {
+    options.encoding = 'UTF-8'
+    options.charSet = 'UTF-8'
+    options.docEncoding = 'UTF-8'
+    options.locale = 'ru_RU'
+    options.memberLevel = JavadocMemberLevel.PRIVATE
+    options.addBooleanOption('Xdoclint:all,-missing', true)
+}
+
+tasks.named('jar', Jar) {
+    archiveFileName = 'file-extension-recovery.jar'
+    manifest {
+        attributes 'Main-Class': application.mainClass.get(),
+                'Implementation-Version': project.version,
+                'Multi-Release': 'true'
+    }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    from({ configurations.cliLibraries.collect { zipTree(it) } }) {
+        exclude 'META-INF/MANIFEST.MF', 'module-info.class', '**/module-info.class',
+                'META-INF/*.SF', 'META-INF/*.RSA', 'META-INF/*.DSA'
+    }
+    preserveFileTimestamps = false
+    reproducibleFileOrder = true
+}
+
+tasks.register('runGui', JavaExec) {
+    group = 'application'
+    description = 'Запускает графический интерфейс JavaFX.'
+    classpath = sourceSets.main.runtimeClasspath
+    mainClass = 'ru.spbgut.filerecovery.gui.GuiLauncher'
+    doFirst {
+        jvmArgs '--module-path', configurations.javafxHost.asPath, '--add-modules', 'javafx.controls'
+    }
+}
+
+tasks.register('guiEvidence', JavaExec) {
+    group = 'verification'
+    description = 'Проверяет интерфейс на демонстрационных файлах, сохраняет снимки.'
+    classpath = sourceSets.test.runtimeClasspath - configurations.javafxHost
+    mainClass = 'ru.spbgut.filerecovery.gui.FxEvidence'
+    javaLauncher = javaToolchains.launcherFor(java.toolchain)
+    doFirst {
+        jvmArgs '--module-path', configurations.javafxHost.asPath, '--add-modules', 'javafx.controls'
+        if (providers.gradleProperty('headless').isPresent()) {
+            jvmArgs '--patch-module', 'javafx.graphics=' + configurations.headlessFx.asPath
+            systemProperty 'glass.platform', 'Monocle'
+            systemProperty 'monocle.platform', 'Headless'
+            systemProperty 'headless.geometry', '1280x900-32'
+        }
+        systemProperty 'prism.order', 'sw'
+        systemProperty 'recovery.logDir', guiLog.get().asFile.absolutePath
+        args evidenceDemo.asFile.absolutePath, evidenceOutput.get().asFile.absolutePath
+    }
+}
+
+tasks.register('portable', Sync) {
+    group = 'distribution'
+    description = 'Готовит JAR и JavaFX для запуска без сети (Windows/Linux x64).'
+    dependsOn tasks.named('jar')
+    into layout.buildDirectory.dir('portable')
+    from(tasks.named('jar'))
+    into('lib/win') { from configurations.javafxWindows }
+    into('lib/linux') { from configurations.javafxLinux }
+}
+
+tasks.named('wrapper') {
+    gradleVersion = '8.14.4'
+    distributionType = Wrapper.DistributionType.BIN
+    distributionUrl = 'https://downloads.gradle.org/distributions/gradle-8.14.4-bin.zip'
+    validateDistributionUrl = false
+    distributionSha256Sum = 'f1771298a70f6db5a29daf62378c4e18a17fc33c9ba6b14362e0cdf40610380d'
+}

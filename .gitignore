@@ -1,0 +1,9 @@
+.gradle/
+build/
+logs/
+recovered/
+demo/recovered/
+.idea/
+*.iml
+*.log
+/run/

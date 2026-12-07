@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<Configuration status="WARN" name="FileRecovery">
+    <Properties>
+        <Property name="folder">${sys:recovery.logDir:-logs}</Property>
+    </Properties>
+    <Appenders>
+        <Console name="Console" target="SYSTEM_ERR">
+            <PatternLayout charset="UTF-8" pattern="[%level] %enc{%msg}{CRLF}%n"/>
+        </Console>
+        <RollingFile name="File"
+                     fileName="${folder}/file-recovery.log"
+                     filePattern="${folder}/file-recovery-%i.log.gz">
+            <PatternLayout charset="UTF-8" pattern="%d{ISO8601} %-5level %c{1}: %enc{%msg}{CRLF}%n"/>
+            <Policies>
+                <SizeBasedTriggeringPolicy size="1 MB"/>
+            </Policies>
+            <DefaultRolloverStrategy max="3"/>
+        </RollingFile>
+    </Appenders>
+    <Loggers>
+        <Root level="info">
+            <AppenderRef ref="Console"/>
+            <AppenderRef ref="File"/>
+        </Root>
+    </Loggers>
+</Configuration>

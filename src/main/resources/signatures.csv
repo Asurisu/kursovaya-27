@@ -1,0 +1,28 @@
+# id;name;extension;mime;offset;hex;description
+png;Изображение PNG;png;image/png;0;89504E470D0A1A0A;Восьмибайтовая сигнатура PNG
+jpeg;Изображение JPEG;jpg;image/jpeg;0;FFD8FF;Начало JPEG и префикс маркера
+gif87;Изображение GIF;gif;image/gif;0;474946383761;Заголовок GIF87a
+gif89;Изображение GIF;gif;image/gif;0;474946383961;Заголовок GIF89a
+pdf;Документ PDF;pdf;application/pdf;0;255044462D;Заголовок %PDF-
+gzip;Архив GZIP;gz;application/gzip;0;1F8B08;Заголовок GZIP с методом deflate
+rar4;Архив RAR;rar;application/vnd.rar;0;526172211A0700;Сигнатура RAR 4
+rar5;Архив RAR;rar;application/vnd.rar;0;526172211A070100;Сигнатура RAR 5
+sevenzip;Архив 7z;7z;application/x-7z-compressed;0;377ABCAF271C;Заголовок 7z
+xz;Архив XZ;xz;application/x-xz;0;FD377A585A00;Заголовок XZ
+tar;Архив TAR;tar;application/x-tar;257;7573746172;Маркер ustar по смещению 257
+bmp;Изображение BMP;bmp;image/bmp;0;424D;Префикс BM
+tiff_le;Изображение TIFF;tif;image/tiff;0;49492A00;Заголовок TIFF little-endian
+tiff_be;Изображение TIFF;tif;image/tiff;0;4D4D002A;Заголовок TIFF big-endian
+mp3;Звук MP3;mp3;audio/mpeg;0;494433;Метаданные ID3 в начале файла
+flac;Звук FLAC;flac;audio/flac;0;664C6143;Заголовок fLaC
+ogg;Контейнер Ogg;ogg;application/ogg;0;4F676753;Заголовок OggS
+elf;Файл ELF;elf;application/x-elf;0;7F454C46;Заголовок ELF
+mz;Файл семейства DOS/PE;exe;application/vnd.microsoft.portable-executable;0;4D5A;Префикс MZ без проверки заголовка PE
+class;Байт-код Java;class;application/java-vm;0;CAFEBABE;Префикс CAFEBABE
+sqlite;База SQLite;sqlite;application/vnd.sqlite3;0;53514C69746520666F726D6174203300;Заголовок SQLite format 3
+rtf;Документ RTF;rtf;application/rtf;0;7B5C727466;Заголовок RTF
+psd;Документ Photoshop;psd;image/vnd.adobe.photoshop;0;38425053;Префикс 8BPS
+ico;Значок Windows;ico;image/vnd.microsoft.icon;0;00000100;Префикс ICO
+ole;Составной документ OLE;ole;application/x-ole-storage;0;D0CF11E0A1B11AE1;Составной документ OLE
+pcap_le;Захват пакетов PCAP;pcap;application/vnd.tcpdump.pcap;0;D4C3B2A1;Префикс PCAP little-endian
+pcap_be;Захват пакетов PCAP;pcap;application/vnd.tcpdump.pcap;0;A1B2C3D4;Префикс PCAP big-endian

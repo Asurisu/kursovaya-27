@@ -1,0 +1,47 @@
+.recovery {
+    -fx-font-family: "DejaVu Sans";
+    -fx-font-size: 13px;
+    -fx-background-color: #f3f5f8;
+}
+.header {
+    -fx-padding: 20px 22px 14px 22px;
+}
+.app-title {
+    -fx-font-weight: bold;
+    -fx-font-size: 26px;
+    -fx-text-fill: #14283e;
+}
+.subtitle {
+    -fx-text-fill: #465e73;
+}
+.path {
+    -fx-padding: 7px 10px;
+    -fx-background-color: white;
+    -fx-background-radius: 6px;
+    -fx-border-color: #d3dae4;
+    -fx-border-radius: 6px;
+}
+.button {
+    -fx-padding: 7px 12px;
+}
+.primary {
+    -fx-background-color: #195987;
+    -fx-text-fill: white;
+    -fx-font-weight: bold;
+}
+.primary:hover, .primary:focused {
+    -fx-background-color: #12466c;
+}
+.status {
+    -fx-text-fill: #18374e;
+    -fx-font-weight: bold;
+}
+.details {
+    -fx-text-fill: #364858;
+}
+.table-view .column-header-background {
+    -fx-background-color: #dce5ef;
+}
+.table-view .column-header {
+    -fx-background-color: transparent;
+}
