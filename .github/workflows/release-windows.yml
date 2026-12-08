@@ -10,6 +10,10 @@ on:
 permissions:
   contents: write
 
+env:
+  RELEASE_TAG: v2.0.0-windows
+  BUNDLE_NAME: kursovaya-27.zip
+
 concurrency:
   group: release-windows-2.0.0
   cancel-in-progress: false
@@ -19,11 +23,46 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 12
     steps:
+      - name: Проверить выпуск
+        id: existing
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if result=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$RELEASE_TAG" --silent 2>&1); then
+            printf 'published=true\n' >> "$GITHUB_OUTPUT"
+          elif [[ "$result" == *'HTTP 404'* ]]; then
+            printf 'published=false\n' >> "$GITHUB_OUTPUT"
+          else
+            printf '%s\n' "$result" >&2
+            exit 1
+          fi
+
+      - name: Обновить название готового выпуска
+        if: steps.existing.outputs.published == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          names=$(gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name')
+          if ! grep -Fxq "$BUNDLE_NAME" <<< "$names"; then
+            dir=$(mktemp -d "$RUNNER_TEMP/package.XXXXXXXX")
+            gh release download "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" \
+              --pattern 'FileRecovery_27_Windows_x64.zip' --output "$dir/$BUNDLE_NAME"
+            printf '%s  %s\n' 'dcd66e9e8b1c1e79e6287da41155d21016eef157a84968d897be1e3f230c9bc0' "$dir/$BUNDLE_NAME" | sha256sum --check
+            gh release upload "$RELEASE_TAG" "$dir/$BUNDLE_NAME" --repo "$GITHUB_REPOSITORY"
+          fi
+          gh release edit "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" --title 'Курсовая 27' --notes 'Скачай `kursovaya-27.zip`, распакуй и открой `start.bat`. Для Windows 10/11 x64. Java 17 уже в архиве.'
+
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        if: steps.existing.outputs.published == 'false'
         with:
           persist-credentials: false
 
       - name: Подготовить JDK 17
+        if: steps.existing.outputs.published == 'false'
         shell: bash
         run: |
           set -euo pipefail
@@ -36,21 +75,23 @@ jobs:
           printf '%s\n' "$RUNNER_TEMP/course-jdk/bin" >> "$GITHUB_PATH"
 
       - name: Проверить и собрать
+        if: steps.existing.outputs.published == 'false'
         shell: bash
         run: |
           set -euo pipefail
           ./gradlew --no-daemon clean test javadoc portable
           printf '%s  %s\n' 'e2b3162e65735f608b4defbc4b8c970392c858e4597d14a03b80dca938ab74b3' 'build/portable/file-extension-recovery.jar' | sha256sum --check
-          python3 tools/package_windows.py
+          python3 tools/package_windows.py --output "build/release/$BUNDLE_NAME"
           cd build/release
-          sha256sum FileRecovery_27_Windows_x64.zip > SHA256SUMS.txt
+          sha256sum "$BUNDLE_NAME" > SHA256SUMS.txt
 
       - name: Опубликовать готовый ZIP
+        if: steps.existing.outputs.published == 'false'
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          gh release create v2.0.0-windows build/release/FileRecovery_27_Windows_x64.zip build/release/SHA256SUMS.txt \
-            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title 'Курсовая 27 — Windows x64' \
-            --notes 'Распакуйте ZIP и запустите start.bat. Java 17 уже находится в архиве. Сборка рассчитана на Windows 10/11 x64.'
+          gh release create "$RELEASE_TAG" "build/release/$BUNDLE_NAME" build/release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title 'Курсовая 27' \
+            --notes 'Скачай `kursovaya-27.zip`, распакуй и открой `start.bat`. Для Windows 10/11 x64. Java 17 уже в архиве.'
