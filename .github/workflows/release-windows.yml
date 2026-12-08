@@ -1,0 +1,56 @@
+name: Выпуск для Windows
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - .github/workflows/release-windows.yml
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release-windows-2.0.0
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Подготовить JDK 17
+        shell: bash
+        run: |
+          set -euo pipefail
+          jdk_url='https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk_x64_linux_hotspot_17.0.21.1_2.tar.gz'
+          curl --fail --silent --show-error --location --proto '=https' --max-time 120 --output "$RUNNER_TEMP/jdk.tgz" "$jdk_url"
+          printf '%s  %s\n' '0b0ac5eab6db6abaec68c9913bcddb31321e5da411c45073d520d9c125e6f7b4' "$RUNNER_TEMP/jdk.tgz" | sha256sum --check
+          mkdir "$RUNNER_TEMP/course-jdk"
+          tar -xzf "$RUNNER_TEMP/jdk.tgz" --strip-components=1 -C "$RUNNER_TEMP/course-jdk"
+          printf 'JAVA_HOME=%s\n' "$RUNNER_TEMP/course-jdk" >> "$GITHUB_ENV"
+          printf '%s\n' "$RUNNER_TEMP/course-jdk/bin" >> "$GITHUB_PATH"
+
+      - name: Проверить и собрать
+        shell: bash
+        run: |
+          set -euo pipefail
+          ./gradlew --no-daemon clean test javadoc portable
+          printf '%s  %s\n' 'e2b3162e65735f608b4defbc4b8c970392c858e4597d14a03b80dca938ab74b3' 'build/portable/file-extension-recovery.jar' | sha256sum --check
+          python3 tools/package_windows.py
+          cd build/release
+          sha256sum FileRecovery_27_Windows_x64.zip > SHA256SUMS.txt
+
+      - name: Опубликовать готовый ZIP
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh release create v2.0.0-windows build/release/FileRecovery_27_Windows_x64.zip build/release/SHA256SUMS.txt \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest --title 'Курсовая 27 — Windows x64' \
+            --notes 'Распакуйте ZIP и запустите start.bat. Java 17 уже находится в архиве. Сборка рассчитана на Windows 10/11 x64.'
