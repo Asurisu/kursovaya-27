@@ -4,7 +4,7 @@
 
 ## Запуск на Windows
 
-Архив `FileRecovery_27_Windows_x64.zip` предназначен для Windows 10/11 x64. Распакуйте весь архив и запустите `start.bat`. Java 17 уже внутри; устанавливать Java и подключаться к интернету не нужно.
+[Скачать FileRecovery_27_Windows_x64.zip](https://github.com/Asurisu/kursovaya-27/releases/download/v2.0.0-windows/FileRecovery_27_Windows_x64.zip) — готовая сборка для Windows 10/11 x64. Распакуйте весь архив и запустите `start.bat`. Java 17 уже внутри; устанавливать Java и подключаться к интернету не нужно.
 
 Для проверки выберите папку `demo/files`, нажмите «Определить», затем «Восстановить копии». Копии сохраняются отдельно от исходников.
 
