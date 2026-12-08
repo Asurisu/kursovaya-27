@@ -9,3 +9,8 @@
 
 Тексты и уведомления из исходных JAR консольных зависимостей приведены дополнительно в `licenses/`.
 В разработке использована документация перечисленных технологий и спецификации форматов; исходный код сторонних приложений не заимствовался.
+
+Для готовой сборки Windows используется **Eclipse Temurin JRE 17.0.21.1+2 для Windows x64** (OpenJDK). Среда находится в `runtime/` без изменений; лицензии и уведомления — в `runtime/legal/`.
+
+- [Официальный выпуск Temurin и контрольные суммы](https://github.com/adoptium/temurin17-binaries/releases/tag/jdk-17.0.21.1%2B2).
+- [Соответствующий архив исходного кода OpenJDK](https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.21.1%2B2/OpenJDK17U-jdk-sources_17.0.21.1_2.tar.gz).

@@ -1,27 +1,25 @@
 # Курсовая 27
 
-Программа на Java определяет тип файла по его содержимому. При восстановлении создаётся копия с подходящим расширением. Исходный файл не меняется.
+Программа на Java определяет тип файла по содержимому. При восстановлении создаётся копия с подходящим расширением, исходный файл не меняется.
 
-## Как запустить
+## Запуск на Windows
 
-Нужен JDK 17. При первой сборке Gradle скачает зависимости. Из папки проекта запустите:
+Архив `FileRecovery_27_Windows_x64.zip` предназначен для Windows 10/11 x64. Распакуйте весь архив и запустите `start.bat`. Java 17 уже внутри; устанавливать Java и подключаться к интернету не нужно.
 
-```bash
-./gradlew runGui
-```
+Для проверки выберите папку `demo/files`, нажмите «Определить», затем «Восстановить копии». Копии сохраняются отдельно от исходников.
 
-На Windows в PowerShell используйте `./gradlew.bat runGui`. Для проверки выберите папку `demo/files`, нажмите «Определить», затем «Восстановить копии».
+## Сборка из исходников
 
-## Сборка и тесты
+Для сборки нужен JDK 17. При первом запуске Gradle скачает зависимости.
 
 ```bash
 ./gradlew test javadoc jar
 java -jar build/libs/file-extension-recovery.jar detect demo/files
-java -jar build/libs/file-extension-recovery.jar restore demo/files -o recovered
+./gradlew runGui
 ```
 
-На Windows вместо `./gradlew` используйте `./gradlew.bat`. JavaDoc находится в `build/docs/javadoc/index.html`, результаты тестов — в `build/reports/tests/test/index.html`.
+На Windows вместо `./gradlew` используется `./gradlew.bat`. JavaDoc открывается в `build/docs/javadoc/index.html`, отчёт тестов — в `build/reports/tests/test/index.html`.
 
-Задача `portable` собирает файлы для запуска без Gradle. Для скриптов `start-gui.bat` (Windows x64) и `start-gui.sh` (Linux x64) скопируйте содержимое `build/portable` в папку `run` в корне проекта.
+Чтобы собрать ZIP для Windows, выполните `./gradlew portable`, затем `python3 tools/package_windows.py`. При упаковке загружается официальный архив Temurin, если он не указан локально через `--jre`.
 
-Список зависимостей и лицензий — в [THIRD_PARTY.md](THIRD_PARTY.md).
+Условия лицензирования — в [THIRD_PARTY.md](THIRD_PARTY.md).
